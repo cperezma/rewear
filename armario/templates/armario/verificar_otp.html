@@ -1,0 +1,7 @@
+{% extends "armario/base.html" %}{% block titulo %}Verificación{% endblock %}
+{% block contenido %}<div class="centro tarjeta"><h1>Código de verificación</h1>
+<p>Hola, <b>{{ usuario.username }}</b>. Introduce el código de 6 dígitos. Caduca a los {{ ttl }} segundos y se bloquea tras varios fallos.</p>
+{% if codigo_demo %}<div class="demo"><b>Modo demostración:</b> en producción este código llegaría por correo.<br><code>{{ codigo_demo }}</code></div>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Verificar</button></form>
+<form method="post" action="{% url 'reenviar_otp' %}" style="margin-top:.8rem">{% csrf_token %}<button class="sec peq">Enviar un código nuevo</button></form>
+</div>{% endblock %}

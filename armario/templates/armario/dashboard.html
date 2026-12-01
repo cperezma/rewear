@@ -1,0 +1,16 @@
+{% extends "armario/base.html" %}{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+<h1>Mis estadísticas</h1>
+{% if error %}<div class="tarjeta">{{ error }}</div>{% else %}
+<p>Calculado con agregaciones de MongoDB · servido desde <span class="origen {{ origen }}">{% if origen == "redis" %}caché Redis{% else %}MongoDB{% endif %}</span> en {{ ms }} ms.</p>
+<div class="cifras"><div class="cifra"><b>{{ datos.total_prendas }}</b>prendas</div><div class="cifra"><b>{{ datos.total_looks }}</b>looks</div><div class="cifra"><b>{{ datos.total_eventos }}</b>eventos</div></div>
+<div class="rejilla">
+<div class="tarjeta"><h2>Prendas más usadas</h2>{% for p in datos.prendas_mas_usadas %}<p>{{ p.nombre }} <b>· {{ p.usos }}</b></p>{% empty %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
+<div class="tarjeta"><h2>Prendas menos usadas</h2>{% for p in datos.prendas_menos_usadas %}<p>{{ p.nombre }} <b>· {{ p.usos }}</b></p>{% empty %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
+<div class="tarjeta"><h2>Looks más usados</h2>{% for l in datos.looks_mas_usados %}<p>{{ l.nombre }} <b>· {{ l.usos }}</b></p>{% empty %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
+<div class="tarjeta"><h2>Eventos por tipo</h2>{% for t in datos.eventos_por_tipo %}<p>{{ t.etiqueta }} <b>· {{ t.total }}</b></p>{% empty %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
+</div>
+<div class="tarjeta"><h2>Usos por día (últimos 30 días)</h2>
+{% for d in datos.actividad_por_dia %}<div class="fila" style="margin:.2rem 0"><small style="width:6rem">{{ d.dia }}</small><div class="barra" style="flex:1"><div style="width:{{ d.porcentaje }}%"></div></div><b>{{ d.eventos }}</b></div>
+{% empty %}<p class="vacio">Sin datos todavía.</p>{% endfor %}</div>
+{% endif %}{% endblock %}

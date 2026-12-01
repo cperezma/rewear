@@ -1,0 +1,17 @@
+{% extends "armario/base.html" %}{% block titulo %}Mi armario{% endblock %}
+{% block contenido %}
+<div class="fila" style="justify-content:space-between"><h1>Mi armario</h1><a class="btn" href="{% url 'prenda_nueva' %}">+ Añadir prenda</a></div>
+<form method="get" class="filtros">{{ filtro.as_p }}<button class="sec">Filtrar</button></form>
+<div class="rejilla">
+{% for p in prendas %}
+<div class="tarjeta"><h3 style="margin:0 0 .3rem">{{ p.nombre }}</h3>
+  <span class="etiqueta">{{ p.get_tipo_display }}</span><span class="etiqueta">{{ p.get_temporada_display }}</span>
+  <p><span class="muestra"></span>{{ p.color }}{% if p.marca %} · {{ p.marca }}{% endif %}</p>
+  <div class="fila">
+    <form method="post" action="{% url 'prenda_usar' p.pk %}">{% csrf_token %}<button class="peq">La usé hoy</button></form>
+    <a class="btn sec peq" href="{% url 'prenda_editar' p.pk %}">Editar</a>
+    <form method="post" action="{% url 'prenda_borrar' p.pk %}">{% csrf_token %}<button class="peligro peq" onclick="return confirm('¿Eliminar esta prenda?')">Borrar</button></form>
+  </div>
+</div>
+{% empty %}<p class="vacio">No hay prendas con esos filtros.</p>{% endfor %}
+</div>{% endblock %}

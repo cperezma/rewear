@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}ReWear{% endblock %} · ReWear</title>
+<link rel="stylesheet" href="{% static 'armario/style.css' %}">
+</head>
+<body>
+<header class="nav">
+  <a class="marca" href="{% url 'inicio' %}">Re<span>Wear</span></a>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'armario' %}">Armario</a>
+    <a href="{% url 'looks' %}">Looks</a>
+    <a href="{% url 'recomendaciones' %}">Recomendaciones</a>
+    <a href="{% url 'historial' %}">Historial</a>
+    <a href="{% url 'dashboard' %}">Estadísticas</a>
+    {% if user.is_staff %}<a href="{% url 'panel' %}">Panel</a>{% endif %}
+  </nav>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<span>{{ user.username }}</span> <button class="sec peq" style="color:#f6f3ec;border-color:#5b6b61">Salir</button></form>
+  {% endif %}
+</header>
+<main>
+  {% if messages %}<ul class="mensajes">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer>ReWear · Proyecto final de Ampliación de Bases de Datos · Universidad Loyola Andalucía</footer>
+</body>
+</html>

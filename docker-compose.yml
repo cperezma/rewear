@@ -1,0 +1,86 @@
+# ReWear - Docker Compose: web (Django) + Redis + MongoDB + Neo4j.
+# Las variables se leen del fichero .env (ver .env.example).
+services:
+  web:
+    build: .
+    container_name: rewear_web
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - sqlite_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud/')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    networks: [red_interna]
+
+  redis:
+    image: redis:7-alpine
+    container_name: rewear_redis
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [red_interna]
+
+  mongo:
+    image: mongo:7
+    container_name: rewear_mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet -u ${MONGO_USER} -p ${MONGO_PASSWORD} --authenticationDatabase admin --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 20s
+    networks: [red_interna]
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: rewear_neo4j
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u ${NEO4J_USER} -p ${NEO4J_PASSWORD} 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    networks: [red_interna]
+
+volumes:
+  sqlite_data:
+  redis_data:
+  mongo_data:
+  neo4j_data:
+
+networks:
+  red_interna:
+    driver: bridge

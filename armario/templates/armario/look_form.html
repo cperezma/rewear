@@ -1,0 +1,3 @@
+{% extends "armario/base.html" %}{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}<div class="tarjeta"><h1>{{ titulo }}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar</button> <a class="btn sec" href="{% url 'looks' %}">Cancelar</a></form></div>{% endblock %}

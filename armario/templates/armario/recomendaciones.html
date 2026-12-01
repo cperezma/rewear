@@ -1,0 +1,17 @@
+{% extends "armario/base.html" %}{% block titulo %}Recomendaciones{% endblock %}
+{% block contenido %}
+<h1>Recomendaciones de combinación</h1>
+<form method="get" class="filtros"><p><label for="prenda">¿Con qué quieres combinar?</label>
+<select name="prenda" id="prenda">{% for p in prendas %}<option value="{{ p.pk }}" {% if seleccionada and seleccionada.pk == p.pk %}selected{% endif %}>{{ p.nombre }} ({{ p.get_tipo_display }})</option>{% endfor %}</select></p>
+<button>Recomendar</button></form>
+{% if error %}<div class="tarjeta">{{ error }}</div>{% endif %}
+{% if resultado %}
+<p>Resultado servido desde <span class="origen {{ origen }}">{% if origen == "redis" %}caché Redis{% else %}grafo Neo4j{% endif %}</span> en {{ ms|floatformat:1 }} ms.</p>
+<div class="tarjeta"><h2>Basadas en tu historial</h2>
+{% for r in resultado.propias %}<p><b>{{ r.nombre }}</b> <small>({{ r.color }})</small><br><small class="vacio">{{ r.por_que }}</small></p>
+{% empty %}<p class="vacio">Esta prenda todavía no aparece en ningún look con otras prendas tuyas.</p>{% endfor %}</div>
+<div class="tarjeta"><h2>Lo que suelen combinar otros usuarios</h2>
+{% for r in resultado.colaborativas %}<p><b>{{ r.nombre }}</b> <small>({{ r.color }})</small><br><small class="vacio">{{ r.por_que }}</small></p>
+{% empty %}<p class="vacio">No hay sugerencias nuevas para esta prenda.</p>{% endfor %}</div>
+{% elif seleccionada and not error %}<p class="vacio">Sin resultados.</p>{% endif %}
+{% endblock %}

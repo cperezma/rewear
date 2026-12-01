@@ -1,0 +1,12 @@
+{% extends "armario/base.html" %}{% block titulo %}Mis looks{% endblock %}
+{% block contenido %}
+<div class="fila" style="justify-content:space-between"><h1>Mis looks</h1><a class="btn" href="{% url 'look_nuevo' %}">+ Crear look</a></div>
+<div class="rejilla">
+{% for l in looks %}
+<div class="tarjeta"><h3 style="margin:0 0 .4rem"><a href="{% url 'look_detalle' l.pk %}">{{ l.nombre }}</a> {% if l.favorito %}★{% endif %}</h3>
+{% for p in l.prendas.all %}<span class="etiqueta">{{ p.nombre }}</span>{% endfor %}
+<div class="fila" style="margin-top:.6rem">
+  <form method="post" action="{% url 'look_favorito' l.pk %}">{% csrf_token %}<button class="sec peq">{% if l.favorito %}Quitar favorito{% else %}Marcar favorito{% endif %}</button></form>
+</div></div>
+{% empty %}<p class="vacio">Aún no has creado looks. Combina al menos dos prendas.</p>{% endfor %}
+</div>{% endblock %}

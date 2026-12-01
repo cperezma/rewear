@@ -1,0 +1,14 @@
+{% extends "armario/base.html" %}{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+<div class="fila" style="justify-content:space-between"><h1>Historial de actividad</h1>
+<form method="post" action="{% url 'historial_vaciar' %}">{% csrf_token %}<button class="peligro peq" onclick="return confirm('¿Vaciar todo el historial?')">Vaciar historial</button></form></div>
+<form method="get" class="filtros"><p><label for="tipo">Tipo de evento</label><select name="tipo" id="tipo"><option value="">Todos</option>
+{% for valor, etiqueta in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select></p><button class="sec">Filtrar</button></form>
+{% if error %}<div class="tarjeta">{{ error }}</div>{% endif %}
+<table><tr><th>Fecha</th><th>Evento</th><th>Detalle</th><th>Nota</th><th></th></tr>
+{% for e in eventos %}<tr><td>{{ e.fecha|date:"d/m/Y H:i" }}</td><td><span class="etiqueta">{{ e.etiqueta }}</span></td>
+<td>{% if e.look %}<b>{{ e.look.nombre }}</b><br>{% endif %}{% for p in e.prendas %}{{ p.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+<td><form method="post" action="{% url 'historial_nota' e.id %}" class="fila">{% csrf_token %}<input name="nota" value="{{ e.nota }}" maxlength="200" style="width:11rem"><button class="sec peq">Guardar</button></form></td>
+<td><form method="post" action="{% url 'historial_eliminar' e.id %}">{% csrf_token %}<button class="peligro peq">Borrar</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="vacio">No hay eventos.</td></tr>{% endfor %}</table>
+{% endblock %}

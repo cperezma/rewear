@@ -1,0 +1,11 @@
+{% extends "armario/base.html" %}{% block titulo %}{{ look.nombre }}{% endblock %}
+{% block contenido %}
+<div class="tarjeta"><h1>{{ look.nombre }} {% if look.favorito %}★{% endif %}</h1>
+<ul>{% for p in look.prendas.all %}<li><b>{{ p.nombre }}</b> · {{ p.get_tipo_display }} · {{ p.color }}</li>{% endfor %}</ul>
+<form method="post" action="{% url 'look_usar' look.pk %}" class="fila">{% csrf_token %}
+<input name="nota" maxlength="200" placeholder="Nota opcional (p. ej. «con lluvia»)"><button>Usé este look hoy</button></form>
+<div class="fila" style="margin-top:1rem">
+<form method="post" action="{% url 'look_favorito' look.pk %}">{% csrf_token %}<input type="hidden" name="volver" value="detalle"><button class="sec">{% if look.favorito %}Quitar favorito{% else %}Marcar favorito{% endif %}</button></form>
+<a class="btn sec" href="{% url 'look_editar' look.pk %}">Editar</a>
+<form method="post" action="{% url 'look_borrar' look.pk %}">{% csrf_token %}<button class="peligro" onclick="return confirm('¿Eliminar este look?')">Eliminar</button></form>
+</div></div>{% endblock %}

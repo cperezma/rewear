@@ -1,0 +1,5 @@
+{% extends "armario/base.html" %}{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}<div class="centro tarjeta"><h1>Iniciar sesión</h1>
+<p class="vacio">Paso 1 de 2: usuario y contraseña. Después te pediremos un código de un solo uso.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Continuar</button></form>
+<p>¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate</a></p></div>{% endblock %}

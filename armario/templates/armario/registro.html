@@ -1,0 +1,4 @@
+{% extends "armario/base.html" %}{% block titulo %}Registro{% endblock %}
+{% block contenido %}<div class="centro tarjeta"><h1>Crear cuenta</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Registrarme</button></form>
+<p>¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a></p></div>{% endblock %}

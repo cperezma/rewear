@@ -1,0 +1,20 @@
+{% extends "armario/base.html" %}{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<h1>Panel de administración</h1>
+<div class="cifras"><div class="cifra"><b>{{ sql.usuarios }}</b>usuarios (SQL)</div><div class="cifra"><b>{{ sql.prendas }}</b>prendas (SQL)</div><div class="cifra"><b>{{ sql.looks }}</b>looks (SQL)</div></div>
+<div class="rejilla">
+<div class="tarjeta"><h2>Redis</h2>{% if redis.error %}<p>{{ redis.error }}</p>{% else %}
+<p>Aciertos de caché: <b>{{ redis.hits }}</b> · Fallos: <b>{{ redis.misses }}</b> · Ratio: <b>{{ redis.ratio }} %</b></p>
+<p>Claves OTP activas: <b>{{ redis.claves_otp }}</b> · Claves de caché: <b>{{ redis.claves_cache }}</b></p>
+<form method="post" action="{% url 'panel_vaciar_cache' %}">{% csrf_token %}<button class="sec peq">Vaciar caché</button></form>{% endif %}</div>
+<div class="tarjeta"><h2>MongoDB</h2>{% if mongo.error %}<p>{{ mongo.error }}</p>{% else %}
+<p>Eventos registrados: <b>{{ mongo.total }}</b></p>
+{% for t in mongo.por_tipo %}<p>{{ t.etiqueta }} · <b>{{ t.total }}</b></p>{% endfor %}
+<h3>Usuarios más activos</h3>{% for u in mongo.activos %}<p>{{ u.usuario }} · <b>{{ u.eventos }}</b></p>{% endfor %}{% endif %}</div>
+<div class="tarjeta"><h2>Neo4j</h2>{% if neo4j.error %}<p>{{ neo4j.error }}</p>{% else %}
+{% for k, v in neo4j.nodos.items %}<p>Nodos {{ k }} · <b>{{ v }}</b></p>{% endfor %}
+{% for k, v in neo4j.relaciones.items %}<p>Relaciones {{ k }} · <b>{{ v }}</b></p>{% endfor %}{% endif %}
+<form method="post" action="{% url 'panel_reconstruir_grafo' %}">{% csrf_token %}<button class="sec peq">Reconstruir grafo desde SQL</button></form></div>
+</div>
+<p><a href="{% url 'salud' %}">Estado de los servicios (JSON)</a> · <a href="/admin/">Admin de Django</a></p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "armario/base.html" %}{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ user.username }}</h1>
+<div class="cifras"><div class="cifra"><b>{{ total_prendas }}</b>prendas</div><div class="cifra"><b>{{ total_looks }}</b>looks</div></div>
+<div class="fila" style="margin-bottom:1rem">
+  <a class="btn" href="{% url 'prenda_nueva' %}">+ Añadir prenda</a>
+  <a class="btn sec" href="{% url 'look_nuevo' %}">+ Crear look</a>
+  <a class="btn sec" href="{% url 'recomendaciones' %}">Ver recomendaciones</a>
+</div>
+<div class="tarjeta"><h2>Actividad reciente</h2>
+{% for e in recientes %}<p><span class="etiqueta">{{ e.etiqueta }}</span>
+{% if e.look %}{{ e.look.nombre }}{% else %}{% for p in e.prendas %}{{ p.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+<small class="vacio">· {{ e.fecha|date:"d/m/Y H:i" }}</small></p>
+{% empty %}<p class="vacio">Todavía no hay actividad. Registra el uso de una prenda o un look.</p>{% endfor %}
+</div>{% endblock %}
